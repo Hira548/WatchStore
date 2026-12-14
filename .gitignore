@@ -491,3 +491,6 @@ $RECYCLE.BIN/
 appsettings.Development.json
 WatchStore/wwwroot/images/watches/
 *.trx
+
+# Duplicate project files
+WatchStore/WatchStore - Copy*.csproj
