@@ -1,0 +1,51 @@
+﻿@model IEnumerable<WatchStore.Models.Watch>
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+<h1 class="mb-4">Admin Dashboard</h1>
+
+<div class="row mb-4">
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-dark h-100"><div class="card-body">
+      <h6>Total Watches</h6><h2>@ViewData["WatchCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-primary h-100"><div class="card-body">
+      <h6>Total Users</h6><h2>@ViewData["UserCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-success h-100"><div class="card-body">
+      <h6>Admins</h6><h2>@ViewData["AdminCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-3 mb-3">
+    <div class="card text-bg-warning h-100"><div class="card-body">
+      <h6>Inventory Value</h6><h2>@(((decimal)ViewData["TotalValue"]!).ToString("N0"))</h2>
+    </div></div>
+  </div>
+</div>
+
+<div class="mb-4">
+  <a asp-action="ManageWatches" class="btn btn-dark me-2">Manage Watches</a>
+  <a asp-action="ManageUsers" class="btn btn-outline-dark me-2">Manage Users</a>
+  <a asp-controller="Watches" asp-action="Create" class="btn btn-success">+ Add Watch</a>
+</div>
+
+<h4>Latest Watches</h4>
+@if (!Model.Any())
+{
+  <p class="text-muted">No watches yet.</p>
+}
+else
+{
+  <table class="table table-striped">
+    <thead class="table-dark"><tr><th>Brand</th><th>Model</th><th>Color</th><th>Price</th></tr></thead>
+    <tbody>
+    @foreach (var w in Model)
+    {
+      <tr><td>@w.Brand</td><td>@w.ModelName</td><td>@w.Color</td><td>@w.Price.ToString("N2")</td></tr>
+    }
+    </tbody>
+  </table>
+}
