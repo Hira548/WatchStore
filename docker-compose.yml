@@ -1,0 +1,50 @@
+# Run the whole system:  docker compose up --build -d
+# Secrets come from a local .env file (copy .env.example -> .env). .env is NOT committed.
+name: watchstore
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: watchstore-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in the .env file}
+    ports:
+      - "1434:1433"   # host 1434 -> container 1433 (avoids a clash with a local SQL Server)
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $$MSSQL_SA_PASSWORD -Q 'SELECT 1' -b"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+  web:
+    # Locally this is built from the Dockerfile. In CI the same service runs the image
+    # pulled from the container registry (WEB_IMAGE is set by the pipeline).
+    image: ${WEB_IMAGE:-watchstore:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: watchstore-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__WatchConn: "Server=db,1433;Database=WatchStoreDB;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Admin__Email: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in the .env file}
+      Admin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the .env file}
+      Database__MigrateOnStartup: "true"
+    volumes:
+      - watch_images:/app/wwwroot/images
+
+volumes:
+  sqldata:
+  watch_images:

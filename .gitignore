@@ -494,3 +494,9 @@ WatchStore/wwwroot/images/watches/
 
 # Duplicate project files
 WatchStore/WatchStore - Copy*.csproj
+
+# Project specific
+.env
+appsettings.Development.json
+WatchStore/wwwroot/images/watches/
+*.trx

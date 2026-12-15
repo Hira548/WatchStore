@@ -1,6 +1,8 @@
+
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Sockets;
 using WatchStore.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,12 +10,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// Add DI for DbContext
+// Add DbContext
 builder.Services.AddDbContext<WatchDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("WatchConn")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("WatchConn")));
 
-// Cookie login
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+// Cookie Authentication
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Login";
@@ -22,25 +26,46 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
-// Create default admin account if none exists
+// Apply database migrations and create default admin
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<WatchDbContext>();
+
+    // Apply migrations when enabled in configuration
+    if (builder.Configuration.GetValue<bool>(
+        "Database:MigrateOnStartup"))
+    {
+        db.Database.Migrate();
+    }
+
+    // Create default admin if one does not exist
     if (!db.Users.Any(u => u.Role == "Admin"))
     {
+        var adminEmail =
+            builder.Configuration["Admin:Email"]
+            ?? "admin@watchstore.com";
+
+        var adminPassword =
+            builder.Configuration["Admin:Password"]
+            ?? "Admin@123";
+
         var admin = new AppUser
         {
             FullName = "Admin",
-            Email = "admin@watchstore.com",
+            Email = adminEmail,
             Role = "Admin"
         };
-        admin.PasswordHash = new PasswordHasher<AppUser>().HashPassword(admin, "Admin@123");
+
+        admin.PasswordHash =
+            new PasswordHasher<AppUser>()
+            .HashPassword(admin, adminPassword);
+
         db.Users.Add(admin);
         db.SaveChanges();
     }
 }
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipelinecd C:\Users\user\source\repos\WatchStoredocker compose ps
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

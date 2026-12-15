@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.github/
+.gitignore
+.env
+**/appsettings.Development.json
+WatchStore.Tests/
+**/wwwroot/images/watches/
+*.md
+docker-compose*.yml
+Dockerfile
