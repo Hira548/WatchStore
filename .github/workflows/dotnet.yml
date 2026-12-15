@@ -2,9 +2,9 @@
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "feature/docker" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "feature/docker" ]
 
 jobs:
   build:
@@ -27,3 +27,4 @@ jobs:
 
       - name: Test
         run: dotnet test WatchStore.slnx --no-build
+
